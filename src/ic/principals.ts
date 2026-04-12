@@ -1,4 +1,4 @@
-import { Principal } from '@dfinity/principal';
+import { Principal } from '@icp-sdk/core/principal';
 
 // 判断字符串是不是 Principal
 export const isPrincipalText = (text: string | undefined): boolean => {

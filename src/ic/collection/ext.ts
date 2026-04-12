@@ -1,4 +1,4 @@
-import { Principal } from '@dfinity/principal';
+import { Principal } from '@icp-sdk/core/principal';
 import { principal2string, string2principal } from '../../data/principal';
 
 // ext 标准计算 id 需要的常量

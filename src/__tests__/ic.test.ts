@@ -1,7 +1,7 @@
 import { formatDateTime } from '../data/dates';
 import { array2hex, hex2array } from '../data/hex';
 import { canister_status_info, canister_candid } from '../ic/common';
-import { Ed25519KeyIdentity } from '@dfinity/identity';
+import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
 
 test('random identity', () => {
     // const identity = Ed25519KeyIdentity.generate();

@@ -1,5 +1,5 @@
-import { ActorSubclass, HttpAgent } from '@dfinity/agent';
-import { IDL } from '@dfinity/candid';
+import { ActorSubclass, HttpAgent } from '@icp-sdk/core/agent';
+import { IDL } from '@icp-sdk/core/candid';
 
 export type ActorCreator = <T>(
     idlFactory: IDL.InterfaceFactory, // candid接口

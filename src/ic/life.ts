@@ -72,9 +72,7 @@ export const start_canister = async ({
 }): Promise<void> => {
     const { agent } = identity;
     const actor = get_management_actor(agent);
-    await actor.startCanister({
-        canister_id: string2principal(canister_id),
-    });
+    await actor.startCanister(string2principal(canister_id));
 };
 
 /// 停止罐子
@@ -89,9 +87,7 @@ export const stop_canister = async ({
 }): Promise<void> => {
     const { agent } = identity;
     const actor = get_management_actor(agent);
-    await actor.stopCanister({
-        canister_id: string2principal(canister_id),
-    });
+    await actor.stopCanister(string2principal(canister_id));
 };
 
 /// 删除罐子
@@ -107,7 +103,5 @@ export const delete_canister = async ({
 }): Promise<void> => {
     const { agent } = identity;
     const actor = get_management_actor(agent);
-    await actor.deleteCanister({
-        canister_id: string2principal(canister_id),
-    });
+    await actor.deleteCanister(string2principal(canister_id));
 };

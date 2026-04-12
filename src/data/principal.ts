@@ -1,4 +1,4 @@
-import { Principal } from '@dfinity/principal';
+import { Principal } from '@icp-sdk/core/principal';
 
 // Principal -> string
 export const principal2string = (p: Principal): string => p.toText();

@@ -1,5 +1,5 @@
-import { CanisterStatus, HttpAgent } from '@dfinity/agent';
-import { Principal } from '@dfinity/principal';
+import { CanisterStatus, HttpAgent } from '@icp-sdk/core/agent';
+import { Principal } from '@icp-sdk/core/principal';
 import { string2principal } from '../data/principal';
 
 export type CanisterInfo = {
@@ -81,7 +81,6 @@ export const canister_candid = (canister_id: string, host: string = 'https://icp
             }),
             paths: [
                 {
-                    kind: 'metadata',
                     key: 'candid:service',
                     path: 'candid:service',
                     decodeStrategy: 'utf-8',

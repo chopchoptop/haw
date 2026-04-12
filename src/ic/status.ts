@@ -2,7 +2,7 @@ import { principal2string, string2principal } from '../data/principal';
 import { ConnectedIdentity } from '../types';
 import { array2hex, bigint2string, unwrapOptionMap, unwrapVariantKey } from '../data';
 import { get_management_actor } from '.';
-import { canister_status_result } from '@icp-sdk/canisters/declarations/ic-management/ic-management';
+import { CanisterStatusResponse } from '@icp-sdk/canisters/ic-management';
 
 /// 查询罐子状态
 /// ! Only the controllers of the canister
@@ -54,7 +54,7 @@ export const canister_status = async ({
     const actor = get_management_actor(agent);
     const r = (await actor.canisterStatus({
         canisterId: string2principal(canister_id),
-    })) as canister_status_result;
+    })) as CanisterStatusResponse;
     return {
         memory_metrics: {
             wasm_binary_size: bigint2string(r.memory_metrics.wasm_binary_size),

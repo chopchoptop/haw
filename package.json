@@ -1,8 +1,9 @@
 {
     "name": "@choptop/haw",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "ic kit",
     "main": "./dist/index",
+    "type": "module",
     "scripts": {
         "build": "tsc",
         "test": "jest --config jestconfig.json",
@@ -30,33 +31,28 @@
     },
     "homepage": "https://github.com/lazyanubis/haw#readme",
     "peerDependencies": {
-        "@dfinity/agent": "*",
-        "@dfinity/candid": "*",
-        "@dfinity/identity": "*",
-        "@dfinity/principal": "*",
         "@icp-sdk/canisters": "*",
         "@icp-sdk/core": "*"
     },
     "dependencies": {
-        "@cloudflare/workers-types": "^4.20260214.0",
-        "@dfinity/ic-management": "^10.1.0",
-        "@noble/hashes": "^2.0.1",
+        "@cloudflare/workers-types": "^4.20260412.1",
+        "@noble/hashes": "^1.8.0",
         "crc-32": "^1.2.2",
-        "dayjs": "^1.11.19"
+        "dayjs": "^1.11.20"
     },
     "devDependencies": {
-        "@eslint/eslintrc": "^3.3.3",
+        "@eslint/eslintrc": "^3.3.5",
         "@eslint/js": "^9.39.2",
         "@types/jest": "^30.0.0",
-        "@types/node": "^25.2.3",
-        "@typescript-eslint/eslint-plugin": "^8.55.0",
-        "@typescript-eslint/parser": "^8.55.0",
+        "@types/node": "^25.6.0",
+        "@typescript-eslint/eslint-plugin": "^8.58.1",
+        "@typescript-eslint/parser": "^8.58.1",
         "eslint": "^9.39.2",
         "eslint-config-prettier": "^10.1.8",
-        "jest": "^30.2.0",
-        "prettier": "^3.8.1",
-        "ts-jest": "^29.4.6",
-        "typescript": "=5.9.3"
+        "jest": "^30.3.0",
+        "prettier": "^3.8.2",
+        "ts-jest": "^29.4.9",
+        "typescript": "^6.0.2"
     },
     "files": [
         "dist/**/*"

@@ -1,4 +1,4 @@
-import { Agent } from '@dfinity/agent';
+import { Agent } from '@icp-sdk/core/agent';
 import { IcManagementCanister } from '@icp-sdk/canisters/ic-management';
 
 export * from './collection/ext';
