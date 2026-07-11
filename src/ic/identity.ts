@@ -1,9 +1,10 @@
-import { Identity, HttpAgent, Actor } from '@icp-sdk/core/agent';
-import { IDL } from '@icp-sdk/core/candid';
+import { HttpAgent, Actor } from '@icp-sdk/core/agent';
+import type { Identity } from '@icp-sdk/core/agent';
+import type { IDL } from '@icp-sdk/core/candid';
 import { Ed25519KeyIdentity } from '@icp-sdk/core/identity';
-import { ActorCreator, ConnectedIdentity } from '../types/identity';
-import { hex2array } from '../data/hex';
-import { principal2account } from './account';
+import type { ActorCreator, ConnectedIdentity } from '../types/identity.js';
+import { hex2array } from '../data/hex.js';
+import { principal2account } from './account.js';
 
 const IC_HTTP_HOST = 'https://icp-api.io/';
 

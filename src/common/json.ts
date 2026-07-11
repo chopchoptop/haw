@@ -1,4 +1,4 @@
-import { isPrincipalText } from '../ic/principals';
+import { isPrincipalText } from '../ic/principals.js';
 
 // 自定义序列化
 // ! 下面是否无法恢复类型的

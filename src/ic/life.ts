@@ -1,7 +1,7 @@
-import { principal2string, string2principal } from '../data/principal';
-import { ConnectedIdentity } from '../types';
-import { string2bigint } from '../data';
-import { get_management_actor } from '.';
+import { principal2string, string2principal } from '../data/principal.js';
+import type { ConnectedIdentity } from '../types/index.js';
+import { string2bigint } from '../data/index.js';
+import { get_management_actor } from './index.js';
 
 /// 创建罐子
 /// ! Only the controllers of the canister

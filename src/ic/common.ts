@@ -1,6 +1,6 @@
 import { CanisterStatus, HttpAgent } from '@icp-sdk/core/agent';
 import { Principal } from '@icp-sdk/core/principal';
-import { string2principal } from '../data/principal';
+import { string2principal } from '../data/principal.js';
 
 export type CanisterInfo = {
     time: Date;

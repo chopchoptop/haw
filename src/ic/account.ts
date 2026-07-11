@@ -1,8 +1,8 @@
 import * as crc32 from 'crc-32';
-import { sha224 } from '@noble/hashes/sha2';
-import { string2array } from '../data/arrays';
-import { array2hex, hex2array } from '../data/hex';
-import { string2principal } from '../data/principal';
+import { sha224 } from '@noble/hashes/sha2.js';
+import { string2array } from '../data/arrays.js';
+import { array2hex, hex2array } from '../data/hex.js';
+import { string2principal } from '../data/principal.js';
 
 // 通过 Principal 计算 account
 export const principal2account = (principal: string, subaccount?: number | number[]): string => {

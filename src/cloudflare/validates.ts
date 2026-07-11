@@ -1,7 +1,6 @@
-import { Response } from '@cloudflare/workers-types';
-import { hex2array } from '../data/hex';
-import { isCanisterIdText, isPrincipalText } from '../ic/principals';
-import { failed, FAILED_CODE_BAD_REQUEST } from './common';
+import { hex2array } from '../data/hex.js';
+import { isCanisterIdText, isPrincipalText } from '../ic/principals.js';
+import { failed, FAILED_CODE_BAD_REQUEST } from './common.js';
 
 export const check_canister_id = (canister_id: string, tips?: string): { err?: Response } => {
     if (isCanisterIdText(canister_id)) return {};
@@ -22,21 +21,20 @@ export const check_integer = (
             err: failed(FAILED_CODE_BAD_REQUEST, `${tips ?? 'id'} is missing.`),
         };
     }
-    try {
-        const id = parseInt(id_string);
-        if (isNaN(id) || id < 0) {
-            return {
-                err: failed(FAILED_CODE_BAD_REQUEST, `${tips ?? 'id'} is not a valid number.`),
-            };
-        }
-
-        return { id };
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (e) {
+    if (!/^\d+$/.test(id_string)) {
         return {
-            err: failed(FAILED_CODE_BAD_REQUEST, `${tips ?? 'id'} is invalid.`),
+            err: failed(FAILED_CODE_BAD_REQUEST, `${tips ?? 'id'} is not a valid number.`),
         };
     }
+
+    const id = Number(id_string);
+    if (!Number.isSafeInteger(id)) {
+        return {
+            err: failed(FAILED_CODE_BAD_REQUEST, `${tips ?? 'id'} is not a safe integer.`),
+        };
+    }
+
+    return { id };
 };
 
 export const check_hash_64 = (hash: string | undefined, tips?: string): { err?: Response } => {

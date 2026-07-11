@@ -1,12 +1,16 @@
 {
     "name": "@choptop/haw",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "description": "ic kit",
-    "main": "./dist/index",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
     "type": "module",
     "scripts": {
         "build": "tsc",
-        "test": "jest --config jestconfig.json",
+        "pretest": "npm run build",
+        "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jestconfig.json",
+        "posttest": "npm run test:package",
+        "test:package": "node --input-type=module --eval \"await import('./dist/index.js'); await import('./dist/cloudflare/index.js');\"",
         "format": "prettier --write \"src/**/*.ts\" \"src/**/*.js\"",
         "lint": "eslint src",
         "prepare": "npm run build",
@@ -26,36 +30,43 @@
     "author": "Anubis",
     "private": false,
     "license": "Apache-2.0",
+    "engines": {
+        "node": ">=20.19.0"
+    },
     "bugs": {
         "url": "https://github.com/lazyanubis/haw/issues"
     },
     "homepage": "https://github.com/lazyanubis/haw#readme",
     "peerDependencies": {
-        "@icp-sdk/canisters": "*",
-        "@icp-sdk/core": "*"
+        "@icp-sdk/canisters": ">=3.5.2 <4",
+        "@icp-sdk/core": ">=5.2.1 <6"
     },
     "dependencies": {
-        "@cloudflare/workers-types": "^4.20260412.1",
-        "@noble/hashes": "^1.8.0",
+        "@cloudflare/workers-types": "^5.20260711.1",
+        "@noble/hashes": "^2.2.0",
         "crc-32": "^1.2.2",
-        "dayjs": "^1.11.20"
+        "dayjs": "^1.11.21"
     },
     "devDependencies": {
-        "@eslint/eslintrc": "^3.3.5",
-        "@eslint/js": "^9.39.2",
+        "@eslint/js": "^10.0.1",
         "@types/jest": "^30.0.0",
-        "@types/node": "^25.6.0",
-        "@typescript-eslint/eslint-plugin": "^8.58.1",
-        "@typescript-eslint/parser": "^8.58.1",
-        "eslint": "^9.39.2",
+        "@types/node": "^22.20.1",
+        "eslint": "^10.7.0",
         "eslint-config-prettier": "^10.1.8",
-        "jest": "^30.3.0",
-        "prettier": "^3.8.2",
-        "ts-jest": "^29.4.9",
-        "typescript": "^6.0.2"
+        "jest": "^30.4.2",
+        "prettier": "^3.9.5",
+        "ts-jest": "^29.4.11",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.63.0"
     },
     "files": [
-        "dist/**/*"
+        "dist/*.js",
+        "dist/*.d.ts",
+        "dist/cloudflare/**/*",
+        "dist/common/**/*",
+        "dist/data/**/*",
+        "dist/ic/**/*",
+        "dist/types/**/*"
     ],
     "publishConfig": {
         "access": "public",

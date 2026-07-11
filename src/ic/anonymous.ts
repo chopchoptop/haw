@@ -1,5 +1,5 @@
-import { ConnectedIdentity } from '../types/identity';
-import { getAnonymousActorCreator, getAnonymousAgent } from './identity';
+import type { ConnectedIdentity } from '../types/identity.js';
+import { getAnonymousActorCreator, getAnonymousAgent } from './identity.js';
 
 // 全局共享的匿名身份
 export const anonymous: ConnectedIdentity = {

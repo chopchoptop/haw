@@ -1,8 +1,8 @@
-import { principal2string, string2principal } from '../data/principal';
-import { ConnectedIdentity } from '../types';
-import { array2hex, bigint2string, unwrapOptionMap, unwrapVariantKey } from '../data';
-import { get_management_actor } from '.';
-import { CanisterStatusResponse } from '@icp-sdk/canisters/ic-management';
+import { principal2string, string2principal } from '../data/principal.js';
+import type { ConnectedIdentity } from '../types/index.js';
+import { array2hex, bigint2string, unwrapOptionMap, unwrapVariantKey } from '../data/index.js';
+import { get_management_actor } from './index.js';
+import type { CanisterStatusResponse } from '@icp-sdk/canisters/ic-management';
 
 /// 查询罐子状态
 /// ! Only the controllers of the canister
@@ -93,9 +93,9 @@ export const canister_status = async ({
             num_calls_total: bigint2string(r.query_stats.num_calls_total),
             request_payload_bytes_total: bigint2string(r.query_stats.request_payload_bytes_total),
         },
-        idle_cycles_burned_per_day: bigint2string(r.memory_size),
+        idle_cycles_burned_per_day: bigint2string(r.idle_cycles_burned_per_day),
         module_hash: unwrapOptionMap(r.module_hash, array2hex),
-        reserved_cycles: bigint2string(r.memory_size),
+        reserved_cycles: bigint2string(r.reserved_cycles),
     };
 };
 

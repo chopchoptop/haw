@@ -1,9 +1,9 @@
-import { principal2string } from '../data/principal';
-import { ConnectedIdentity } from '../types';
-import { string2bigint } from '../data';
-import { install_code } from './code';
-import { start_canister } from './life';
-import { get_management_actor } from '.';
+import { principal2string } from '../data/principal.js';
+import type { ConnectedIdentity } from '../types/index.js';
+import { string2bigint } from '../data/index.js';
+import { install_code } from './code.js';
+import { start_canister } from './life.js';
+import { get_management_actor } from './index.js';
 
 /// 部署罐子
 export const deploy_canister = async ({

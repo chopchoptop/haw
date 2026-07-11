@@ -1,17 +1,28 @@
 import { Principal } from '@icp-sdk/core/principal';
-import { principal2string, string2principal } from '../../data/principal';
+import { principal2string, string2principal } from '../../data/principal.js';
 
 // ext 标准计算 id 需要的常量
 const TDS = [10, 116, 105, 100]; //b"\x0Atid"
+const MAX_TOKEN_INDEX = 0xffffffff;
+
+const validate_token_index = (token_index: number): void => {
+    if (!Number.isInteger(token_index) || token_index < 0 || token_index > MAX_TOKEN_INDEX) {
+        throw new Error(`token index must be an unsigned 32-bit integer: ${token_index}`);
+    }
+};
+
+const uint32_from_bytes = (value: Uint8Array): number =>
+    value[0] * 0x1000000 + value[1] * 0x10000 + value[2] * 0x100 + value[3];
 
 // 计算 token_identifier
 export const parse_token_identifier = (collection: string, token_index: number): string => {
+    validate_token_index(token_index);
     const buffer: number[] = [
         ...TDS,
         ...string2principal(collection).toUint8Array(),
-        (token_index >> 24) & 0xff,
-        (token_index >> 16) & 0xff,
-        (token_index >> 8) & 0xff,
+        (token_index >>> 24) & 0xff,
+        (token_index >>> 16) & 0xff,
+        (token_index >>> 8) & 0xff,
         token_index & 0xff,
     ];
 
@@ -36,7 +47,7 @@ export const parse_token_index_with_checking = (collection: string, token_identi
 
     const index = buffer.subarray(buffer.length - 4, buffer.length);
 
-    return ((index[0] & 0xff) << 24) | ((index[1] & 0xff) << 16) | ((index[2] & 0xff) << 8) | ((index[3] & 0xff) << 0);
+    return uint32_from_bytes(index);
 };
 
 // 计算 token_index
@@ -56,5 +67,5 @@ export const parse_token_index = (token_identifier: string): number => {
 
     const index = buffer.subarray(buffer.length - 4, buffer.length);
 
-    return ((index[0] & 0xff) << 24) | ((index[1] & 0xff) << 16) | ((index[2] & 0xff) << 8) | ((index[3] & 0xff) << 0);
+    return uint32_from_bytes(index);
 };

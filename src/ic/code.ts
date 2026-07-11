@@ -1,6 +1,6 @@
-import { get_management_actor } from '.';
-import { string2principal } from '../data/principal';
-import { ConnectedIdentity } from '../types';
+import { get_management_actor } from './index.js';
+import { string2principal } from '../data/principal.js';
+import type { ConnectedIdentity } from '../types/index.js';
 
 /// 安装罐子代码
 /// ! Only the controllers of the canister

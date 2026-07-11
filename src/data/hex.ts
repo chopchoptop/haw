@@ -1,8 +1,8 @@
 // 16 进制文本 -> 数字数组
 export const hex2array = (hex: string): number[] => {
-    if (hex.startsWith('0x')) hex = hex.slice(2);
+    if (/^0x/i.test(hex)) hex = hex.slice(2);
     if (hex.length === 0) return [];
-    if (hex.length % 2 !== 0) throw new Error('Invalid hex text');
+    if (hex.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(hex)) throw new Error('Invalid hex text');
     const value: number[] = [];
     for (let i = 0; i < hex.length; i += 2) value.push(parseInt(hex.slice(i, i + 2), 16));
     return value;

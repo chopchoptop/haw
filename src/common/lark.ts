@@ -1,4 +1,4 @@
-import { formatDateTime8 } from '../data/dates';
+import { formatDateTime8 } from '../data/dates.js';
 
 export const send_lark_notice = async (url: string, content: string) => {
     await fetch(url, {

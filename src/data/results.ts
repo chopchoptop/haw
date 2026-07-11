@@ -1,5 +1,5 @@
-import { MotokoResult, RustResult } from '../types/results';
-import { customStringify } from '../common/json';
+import type { MotokoResult, RustResult } from '../types/results.js';
+import { customStringify } from '../common/json.js';
 
 // ================ motoko ================
 

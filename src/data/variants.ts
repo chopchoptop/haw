@@ -11,7 +11,7 @@ import {
     Variant4,
     Variant5,
     Variant6,
-} from '../types/variants';
+} from '../types/variants.js';
 
 // 解包 只取出 key
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

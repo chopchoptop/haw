@@ -1,5 +1,5 @@
-import { Message } from '../types/message';
-import { formatDateTime } from '../data/dates';
+import type { Message } from '../types/message.js';
+import { formatDateTime } from '../data/dates.js';
 
 export const success = <T>(data?: T): Message<T | undefined> => ({
     code: 0,
