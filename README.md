@@ -151,6 +151,11 @@ npm run lint
 
 测试流程还会验证编译后的 Node.js ESM 入口与 Cloudflare 入口是否能够正常加载。
 
+## 发布
+
+提交同步后的 `package.json`、`package-lock.json` 和 `CHANGELOG.md`，并在版本提交上创建 `v<版本>` 标签。
+在干净的 Git 工作区运行 `npm publish --dry-run` 查看打包清单，再运行 `npm publish` 发布。
+
 ## License
 
 [Apache-2.0](./LICENSE)
