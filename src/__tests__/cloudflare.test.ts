@@ -1,6 +1,12 @@
-import { success } from '../cloudflare/common.js';
+import { failed, success } from '../cloudflare/common.js';
 import { handle_error } from '../cloudflare/error.js';
-import { check_hex, check_integer } from '../cloudflare/validates.js';
+import {
+    check_account_hex,
+    check_bigint,
+    check_hex,
+    check_integer,
+    check_subaccount,
+} from '../cloudflare/validates.js';
 
 test('cloudflare response helpers use the runtime Response global', async () => {
     const response = success('123');
@@ -21,6 +27,30 @@ test('check_integer accepts non-negative safe integers', () => {
 test('check_hex rejects non-hexadecimal text', () => {
     expect(check_hex('zz')).toHaveProperty('err');
     expect(check_hex('00ff')).toEqual({ array: [0, 255] });
+});
+
+test('failed accepts an optional HTTP status and keeps the error body', async () => {
+    expect(failed(123, 'invalid').status).toBe(200);
+    const response = failed(123, 'invalid', 400);
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({
+        code: 123,
+        message: 'invalid',
+        created: expect.any(String),
+    });
+});
+
+test('validators accept null parameters and return parsed bigints', () => {
+    expect(check_hex(new URLSearchParams().get('hex'))).toEqual({});
+    expect(check_subaccount(new URLSearchParams().get('subaccount'))).toEqual({});
+    expect(check_bigint('42949672960000000000')).toEqual({ value: 42949672960000000000n });
+    expect(check_bigint('0')).toEqual({ value: 0n });
+    expect(check_bigint('000')).toHaveProperty('err');
+});
+
+test('check_account_hex verifies the ICP account checksum', () => {
+    expect(check_account_hex('1c7a48ba6a562aa9eaa2481a9049cdf0433b9738c992d698c31d8abf89cadc79')).toEqual({});
+    expect(check_account_hex('0'.repeat(64))).toHaveProperty('err');
 });
 
 test('handle_error does not expose internal exception messages', async () => {

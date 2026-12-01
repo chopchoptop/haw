@@ -8,4 +8,5 @@ export {
 } from '../common/message.js';
 
 export const success = <T>(data?: T) => Response.json(_success(data));
-export const failed = (code: number, message: string) => Response.json(_failed(code, message));
+export const failed = (code: number, message: string, status = 200) =>
+    Response.json(_failed(code, message), { status });
