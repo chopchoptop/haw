@@ -8,16 +8,26 @@ import { principal2account } from './account.js';
 
 const IC_HTTP_HOST = 'https://icp-api.io/';
 
-export const getAnonymousAgent = (): HttpAgent => {
-    return HttpAgent.createSync({ host: IC_HTTP_HOST });
+const shouldFetchLocalRootKey = (host: string): boolean => {
+    const { hostname } = new URL(host);
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
 };
-export const getAnonymousActorCreator = (): ActorCreator => {
+
+/** 默认连接 ICP 主网。本地回环地址会读取本地根密钥。 */
+export const getAnonymousAgent = (
+    host = IC_HTTP_HOST,
+    shouldFetchRootKey = shouldFetchLocalRootKey(host),
+): HttpAgent => {
+    return HttpAgent.createSync({ host, shouldFetchRootKey });
+};
+export const getAnonymousActorCreator = (host?: string, shouldFetchRootKey?: boolean): ActorCreator => {
     return async <T>(idlFactory: IDL.InterfaceFactory, canisterId: string) => {
-        const agent = getAnonymousAgent();
+        const agent = getAnonymousAgent(host, shouldFetchRootKey);
         return Actor.createActor<T>(idlFactory, { agent, canisterId });
     };
 };
 
+/** 从十六进制 Ed25519 seed 构造身份。返回 Promise，输入错误通过 rejection 报告。 */
 export const getIdentityFromSecretKey = async (secret_key: string): Promise<Identity> => {
     const seed = hex2array(secret_key);
     const identity = Ed25519KeyIdentity.fromSecretKey(new Uint8Array(seed));
@@ -30,14 +40,16 @@ export const getActorCreatorByAgent = (agent: HttpAgent): ActorCreator => {
     };
 };
 
-export const getIdentityBySecretKey = async (secret_key: string): Promise<ConnectedIdentity> => {
+/** 构造签名身份及其 principal、账户标识和可用于调用罐子的 agent。 */
+export const getIdentityBySecretKey = async (
+    secret_key: string,
+    host = IC_HTTP_HOST,
+    shouldFetchRootKey = shouldFetchLocalRootKey(host),
+): Promise<ConnectedIdentity> => {
     const identity = await getIdentityFromSecretKey(secret_key);
     const principal = identity.getPrincipal().toText();
     const account = principal2account(principal);
-    const agent = HttpAgent.createSync({
-        host: IC_HTTP_HOST,
-        identity: identity,
-    });
+    const agent = await HttpAgent.create({ host, identity, shouldFetchRootKey });
     return {
         principal,
         account,

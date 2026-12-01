@@ -87,6 +87,10 @@ console.log(status.status, status.cycles, status.memory_size);
 
 调用管理罐的身份必须拥有对应罐的控制权限。不要在源码或版本库中保存私钥。
 
+`create_canister` 和 `deploy_canister` 直接调用 ICP 的 `create_canister` 方法，适用于 canister 调用与有权限的 subnet admin。普通用户在本地可用 `provisional_create_canister_with_cycles`，在主网可用 cycles ledger 或 CMC 创建罐子，再调用 `install_code`。`deploy_canister` 返回新罐子的 ID。安装失败时，错误的 `canister_id` 属性包含已创建罐子的 ID。
+
+`getIdentityBySecretKey(seed, host)` 支持指定 replica 地址。本地回环地址会读取本地根密钥。匿名状态查询在未安装代码时返回 `module_hash: null`。
+
 ## Cloudflare Workers
 
 Cloudflare 专用工具从独立入口导入：

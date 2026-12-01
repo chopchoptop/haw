@@ -12,6 +12,9 @@ export const principal2account = (principal: string, subaccount?: number | numbe
 // 通过 Principal 计算 account
 export const principal2account_array = (principal: string, subaccount?: number | number[]): number[] => {
     if (typeof subaccount === 'number') {
+        if (!Number.isInteger(subaccount) || subaccount < 0 || subaccount > 0xffffffff) {
+            throw new Error(`Invalid subaccount: ${subaccount}`);
+        }
         subaccount = [
             (subaccount >> 24) & 0xff,
             (subaccount >> 16) & 0xff,
@@ -20,12 +23,14 @@ export const principal2account_array = (principal: string, subaccount?: number |
         ];
     }
     if (subaccount === undefined) subaccount = [];
-    while (subaccount.length < 32) subaccount = [0, ...subaccount];
-    if (subaccount.length !== 32) throw new Error(`wrong subaccount: ${subaccount}`);
+    if (subaccount.length > 32 || [...subaccount].some((byte) => !Number.isInteger(byte) || byte < 0 || byte > 255)) {
+        throw new Error(`Invalid subaccount: ${subaccount}`);
+    }
 
     const buffer: number[] = [
         ...string2array('\x0Aaccount-id'),
         ...string2principal(principal).toUint8Array(),
+        ...new Uint8Array(32 - subaccount.length),
         ...subaccount,
     ];
 
@@ -44,13 +49,12 @@ export const principal2account_array = (principal: string, subaccount?: number |
 };
 
 // 判断是否有效的 account
-export const isAccountHex = (text: string | undefined): boolean => {
-    if (!text) return false;
-    if (text.length !== 64) return false;
-    try {
-        return hex2array(text).length === 32;
-    } catch {
-        // 不处理
-    }
-    return false;
+export const isAccountHex = (text: string | null | undefined): boolean => !!text && /^[0-9a-f]{64}$/i.test(text);
+
+/** 校验 ICP 账户标识的十六进制格式和 CRC32。 */
+export const isAccountHexStrict = (text: string | null | undefined): boolean => {
+    if (!text || !isAccountHex(text)) return false;
+    const bytes = Uint8Array.from(hex2array(text));
+    const checksum = new DataView(bytes.buffer).getUint32(0);
+    return checksum === getCrc32(bytes.subarray(4));
 };

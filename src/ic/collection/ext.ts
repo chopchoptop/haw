@@ -12,7 +12,7 @@ const validate_token_index = (token_index: number): void => {
 };
 
 const uint32_from_bytes = (value: Uint8Array): number =>
-    value[0] * 0x1000000 + value[1] * 0x10000 + value[2] * 0x100 + value[3];
+    new DataView(value.buffer, value.byteOffset, value.byteLength).getUint32(0);
 
 // 计算 token_identifier
 export const parse_token_identifier = (collection: string, token_index: number): string => {

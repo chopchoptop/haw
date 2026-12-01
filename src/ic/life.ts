@@ -1,63 +1,24 @@
 import { principal2string, string2principal } from '../data/principal.js';
-import type { ConnectedIdentity } from '../types/index.js';
-import { string2bigint } from '../data/index.js';
-import { get_management_actor } from './index.js';
+import type { ConnectedIdentity } from '../types/identity.js';
+import { get_management_actor, to_canister_settings, type CanisterSettingsInput } from './management.js';
 
-/// 创建罐子
-/// ! Only the controllers of the canister
-/// https://internetcomputer.org/docs/current/references/ic-interface-spec/#ic-create_canister
+/**
+ * 调用管理罐的 create_canister。仅限 canister 调用或具有相应权限的 subnet admin。
+ * 普通 ingress 调用方可在本地使用 provisional_create_canister_with_cycles，在主网使用 cycles ledger 或 CMC。
+ * @see https://docs.internetcomputer.org/references/ic-interface-spec/management-canister/#ic-method-create_canister
+ */
 export const create_canister = async ({
     identity,
     settings,
 }: {
     identity: ConnectedIdentity;
-    settings?: {
-        controllers?: string[];
-        freezing_threshold?: string;
-        memory_allocation?: string;
-        compute_allocation?: string;
-        reserved_cycles_limit?: string;
-        log_visibility?: 'controllers' | 'public';
-        wasm_memory_limit?: string;
-        wasm_memory_limit_threshold?: string;
-        environment_variables?: { value: string; name: string }[];
-    };
+    settings?: CanisterSettingsInput;
 }): Promise<string> => {
-    // 1. 创建一个新的罐子
-    const { agent } = identity;
-    const actor = get_management_actor(agent);
-    const _canister_id = await actor.createCanister({
-        settings: settings
-            ? {
-                  controllers: settings.controllers,
-                  freezingThreshold: settings.freezing_threshold
-                      ? string2bigint(settings.freezing_threshold)
-                      : undefined,
-                  memoryAllocation: settings.memory_allocation ? string2bigint(settings.memory_allocation) : undefined,
-                  computeAllocation: settings.compute_allocation
-                      ? string2bigint(settings.compute_allocation)
-                      : undefined,
-                  reservedCyclesLimit: settings.reserved_cycles_limit
-                      ? string2bigint(settings.reserved_cycles_limit)
-                      : undefined,
-                  logVisibility:
-                      settings.log_visibility === 'controllers'
-                          ? 0
-                          : settings.log_visibility === 'public'
-                            ? 1
-                            : undefined,
-                  wasmMemoryLimit: settings.wasm_memory_limit ? string2bigint(settings.wasm_memory_limit) : undefined,
-                  wasmMemoryThreshold: settings.wasm_memory_limit_threshold
-                      ? string2bigint(settings.wasm_memory_limit_threshold)
-                      : undefined,
-                  environmentVariables: settings.environment_variables,
-              }
-            : undefined,
+    const canister = await get_management_actor(identity.agent).createCanister({
+        settings: settings ? to_canister_settings(settings) : undefined,
         senderCanisterVersion: undefined,
     });
-    const canister_id = principal2string(_canister_id);
-
-    return canister_id;
+    return principal2string(canister);
 };
 
 /// 启动罐子
