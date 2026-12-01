@@ -6,12 +6,22 @@
     "types": "./dist/index.d.ts",
     "type": "module",
     "sideEffects": false,
+    "exports": {
+        ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+        "./cloudflare": { "types": "./dist/cloudflare/index.d.ts", "default": "./dist/cloudflare/index.js" },
+        "./common": { "types": "./dist/common/index.d.ts", "default": "./dist/common/index.js" },
+        "./data": { "types": "./dist/data/index.d.ts", "default": "./dist/data/index.js" },
+        "./ic": { "types": "./dist/ic/index.d.ts", "default": "./dist/ic/index.js" },
+        "./package.json": "./package.json",
+        "./dist/*": "./dist/*"
+    },
+    "packageManager": "npm@11.20.0",
     "scripts": {
-        "build": "tsc",
+        "build": "tsc --project tsconfig.build.json",
         "pretest": "npm run build",
         "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jestconfig.json",
         "posttest": "npm run test:package",
-        "test:package": "node --input-type=module --eval \"import assert from 'node:assert/strict'; import { principal2account } from './dist/index.js'; await import('./dist/cloudflare/index.js'); assert.equal(principal2account('2vxsx-fae'), '1c7a48ba6a562aa9eaa2481a9049cdf0433b9738c992d698c31d8abf89cadc79');\"",
+        "test:package": "node --input-type=module --eval \"import assert from 'node:assert/strict'; import { principal2account } from '@choptop/haw'; const cloudflare = await import('@choptop/haw/cloudflare'); assert.equal(await import('@choptop/haw/dist/cloudflare/index.js'), cloudflare); assert.equal(principal2account('2vxsx-fae'), '1c7a48ba6a562aa9eaa2481a9049cdf0433b9738c992d698c31d8abf89cadc79');\"",
         "format": "prettier --write \"src/**/*.ts\" \"src/**/*.js\"",
         "lint": "eslint src",
         "prepare": "npm run build",
@@ -22,7 +32,7 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+git@github.com:lazyanubis/haw.git"
+        "url": "git+https://github.com/chopchoptop/haw.git"
     },
     "keywords": [
         "ic",
@@ -35,33 +45,37 @@
         "node": ">=20.19.0"
     },
     "bugs": {
-        "url": "https://github.com/lazyanubis/haw/issues"
+        "url": "https://github.com/chopchoptop/haw/issues"
     },
-    "homepage": "https://github.com/lazyanubis/haw#readme",
+    "homepage": "https://github.com/chopchoptop/haw#readme",
     "peerDependencies": {
-        "@icp-sdk/canisters": ">=3.5.2 <4",
-        "@icp-sdk/core": ">=5.2.1 <6"
+        "@cloudflare/workers-types": "*",
+        "@icp-sdk/canisters": ">=3.5.2 <5",
+        "@icp-sdk/core": ">=5.2.1 <7"
+    },
+    "peerDependenciesMeta": {
+        "@cloudflare/workers-types": { "optional": true }
     },
     "dependencies": {
-        "@cloudflare/workers-types": "^5.20260711.1",
         "@noble/hashes": "^2.2.0",
         "dayjs": "^1.11.21"
     },
     "devDependencies": {
+        "@cloudflare/workers-types": "^5.20261129.1",
         "@eslint/js": "^10.0.1",
         "@types/jest": "^30.0.0",
         "@types/node": "^22.20.1",
-        "eslint": "^10.7.0",
-        "eslint-config-prettier": "^10.1.8",
-        "jest": "^30.4.2",
-        "prettier": "^3.9.5",
-        "ts-jest": "^29.4.11",
+        "eslint": "^10.16.0",
+        "jest": "^30.5.2",
+        "prettier": "^3.10.1",
+        "ts-jest": "^29.4.15",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.63.0"
+        "typescript-eslint": "^8.74.0"
     },
     "files": [
         "dist/*.js",
         "dist/*.d.ts",
+        "dist/*.map",
         "dist/cloudflare/**/*",
         "dist/common/**/*",
         "dist/data/**/*",

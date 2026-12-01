@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                node: [22, 24]
+                sdk: [5, 6]
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ matrix.node }}
+                  cache: npm
+            - run: npm ci --ignore-scripts
+            - if: matrix.sdk == 5
+              run: npm install --no-save --package-lock=false --ignore-scripts @icp-sdk/core@5 @icp-sdk/canisters@3 @dfinity/utils@4
+            - run: npm run build
+            - run: npm exec -- tsc --project tsconfig.json
+            - run: npm test -- --runInBand
+            - run: npm run lint
+            - run: npm exec -- prettier --check 'src/**/*.ts'

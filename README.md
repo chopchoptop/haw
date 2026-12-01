@@ -7,15 +7,17 @@ Workers 响应和参数校验工具。
 ## 安装
 
 ```bash
-npm install @choptop/haw @icp-sdk/core@^5 @icp-sdk/canisters@^3
+npm install @choptop/haw @icp-sdk/core@^6.1.3 @icp-sdk/canisters@^4.1.0
 ```
 
 运行环境要求：
 
 - Node.js `>= 20.19.0`
 - ESM 项目（`"type": "module"`）
-- `@icp-sdk/core >= 5.2.1 < 6`
-- `@icp-sdk/canisters >= 3.5.2 < 4`
+- `@icp-sdk/core` 6.x 搭配 `@icp-sdk/canisters` 4.x
+- `@icp-sdk/core` 5.x（至少 5.2.1）搭配 `@icp-sdk/canisters` 3.x（至少 3.5.2）
+
+使用 SDK 5.x 的项目可以安装 `npm install @choptop/haw @icp-sdk/core@^5.2.1 @icp-sdk/canisters@^3.5.2`。
 
 ## 快速开始
 
@@ -93,10 +95,10 @@ console.log(status.status, status.cycles, status.memory_size);
 
 ## Cloudflare Workers
 
-Cloudflare 专用工具从独立入口导入：
+Cloudflare 专用工具从独立入口导入。TypeScript 项目可以使用自己已安装的 `@cloudflare/workers-types`。
 
 ```ts
-import { check_integer, handle_error, success } from '@choptop/haw/dist/cloudflare/index.js';
+import { check_integer, handle_error, success } from '@choptop/haw/cloudflare';
 
 type Env = {
     API_NAME: string;
@@ -136,7 +138,7 @@ Cloudflare 模块包括：
 | `types`      | Candid Option、Result、Variant 和身份相关类型           |
 | `cloudflare` | Worker 响应、输入校验和错误处理                         |
 
-根入口会导出 `common`、`data`、`ic` 和 `types`。Cloudflare 工具需要使用上面的独立入口。
+根入口会导出 `common`、`data`、`ic` 和 `types`。也可以通过 `@choptop/haw/common`、`@choptop/haw/data` 和 `@choptop/haw/ic` 单独导入对应模块。Cloudflare 工具使用 `@choptop/haw/cloudflare`。
 
 ## 本地开发
 

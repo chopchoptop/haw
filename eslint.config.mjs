@@ -3,7 +3,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-    globalIgnores(['dist/', 'src/__tests__/']),
+    globalIgnores(['dist/']),
     js.configs.recommended,
     tseslint.configs.recommended,
     {
