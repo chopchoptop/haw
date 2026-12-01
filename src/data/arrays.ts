@@ -1,9 +1,7 @@
-import { WithImplicitCoercion } from 'buffer';
-
 // 数字数组 -> 字符串
-export const array2string = (buf: WithImplicitCoercion<ArrayBuffer | SharedArrayBuffer>): string => {
+export const array2string = (buf: ArrayBufferLike | Uint8Array | number[]): string => {
     const decoder = new TextDecoder();
-    return decoder.decode(Buffer.from(buf));
+    return decoder.decode(Array.isArray(buf) ? Uint8Array.from(buf) : buf);
 };
 
 // 字符串 -> 数字数组

@@ -1,99 +1,51 @@
-// 是否指定精度的数字
+const decimalPattern = /^(-?)(\d+)(?:\.(\d*))?$/;
+
+// 保留输入框允许暂时以小数点结尾的行为。
 export const isValidNumber = (value: string | undefined, max_decimals?: number): boolean => {
+    if (max_decimals !== undefined && (!Number.isInteger(max_decimals) || max_decimals <= 0)) {
+        throw new Error(`decimal can not be ${max_decimals}`);
+    }
     if (value === undefined) return false;
-    if (max_decimals === undefined) return !!value.match(/^[1-9]\d*$/);
-    if (max_decimals <= 0) throw new Error(`decimal can not be ${max_decimals}`);
-    if (max_decimals === 1)
-        return (
-            !!value.match(/^[1-9]\d*(\.[0-9])?$/) ||
-            !!value.match(/^0(\.[0-9])?$/) ||
-            !!value.match(/^[1-9]\d*\.$/) ||
-            !!value.match(/^0\.$/)
-        );
-    return (
-        RegExp(`^[1-9]\\d*(\\.\\d{1,${max_decimals}})?$`).test(value) ||
-        RegExp(`^0(\\.\\d{1,${max_decimals}})?$`).test(value) ||
-        RegExp(`^[1-9]\\d*\\.$`).test(value) ||
-        RegExp(`^0\\.$`).test(value)
-    );
+    const match = /^(0|[1-9]\d*)(?:\.(\d*))?$/.exec(value);
+    if (!match) return false;
+    const fraction = match[2];
+    return fraction === undefined || (max_decimals !== undefined && fraction.length <= max_decimals);
 };
 
-// 按指数计算数字
+const splitDecimal = (value: string) => {
+    const match = decimalPattern.exec(value);
+    if (!match) throw new Error(`Invalid decimal number: ${value}`);
+    const [, sign = '', integer = '', fraction] = match;
+    return { sign, integer, fraction };
+};
+
+// 按指数移动小数点，避免浮点数精度损失。
 export const exponentNumber = (value: string, decimals: number): string => {
-    if (decimals !== Math.floor(decimals)) throw new Error(`decimals must be a integer`);
+    if (!Number.isSafeInteger(decimals)) throw new Error('decimals must be an integer');
+    const { sign, integer, fraction = '' } = splitDecimal(value);
     if (decimals === 0) return value;
-    switch (value.split('.').length) {
-        case 1:
-            value = value + '.'; // 没有小数点就加上
-            break;
-        case 2:
-            // 有 1 个小数点
-            break;
-        default:
-            throw new Error(`can not calculate number: ${value}`);
-    }
-    const chars = value.split('');
 
-    // 先在对应方向增加 0
-    const zeros: string[] = [];
-    const d = Math.abs(decimals);
-    for (let i = 0; i < d; i++) zeros.push('0');
-    if (decimals > 0) chars.splice(chars.length, 0, ...zeros);
-    else chars.splice(0, 0, ...zeros);
-
-    // 移动小数点
-    const index = chars.findIndex((s) => s === '.');
-    chars.splice(index, 1); // 移除小数点
-    chars.splice(index + decimals, 0, '.'); // 插入小数点
-
-    // 移除后面的 0
-    do {
-        const current = chars.length - 1;
-        if (chars[current] === '0') chars.splice(current, 1);
-    } while (chars[chars.length - 1] === '0');
-
-    // 移除前面的 0
-    do {
-        if (chars[0] === '0') chars.splice(0, 1);
-    } while (chars[0] === '0');
-
-    value = chars.join('');
-    if (value.startsWith('.')) value = '0' + value;
-    if (value.endsWith('.')) value = value.substring(0, value.length - 1);
-    return value;
+    const digits = integer + fraction;
+    const point = integer.length + decimals;
+    const whole = point <= 0 ? '' : digits.slice(0, point).padEnd(point, '0');
+    const tail = point <= 0 ? '0'.repeat(-point) + digits : digits.slice(point);
+    const normalizedWhole = whole.replace(/^0+/, '') || '0';
+    const normalizedTail = tail.replace(/0+$/, '');
+    if (normalizedWhole === '0' && !normalizedTail) return '0';
+    return `${sign}${normalizedWhole}${normalizedTail ? '.' + normalizedTail : ''}`;
 };
 
-// 数字每隔 3 位加上逗号
-export const thousandComma = (text_number: string): string => {
-    const splits = text_number.split('.');
-    const res1: string[] = [];
-    const res2: string[] = [];
-    splits[0]!
-        .split('')
-        .reverse()
-        .map((item, i) => {
-            if (i % 3 == 0 && i != 0) res1.push(',');
-            res1.push(item);
-        });
-    if (splits.length > 1) {
-        splits[1]!.split('').map((item, i) => {
-            if (i % 3 == 0 && i != 0) res2.push(',');
-            res2.push(item);
-        });
-    }
-    return res1.reverse().join('') + (splits.length > 1 ? '.' + res2.join('') : '');
+const commaSeparated = (text: string, groupFraction: boolean): string => {
+    const { sign, integer, fraction } = splitDecimal(text);
+    const firstGroupLength = integer.length % 3;
+    const groups: string[] = integer.slice(firstGroupLength).match(/\d{3}/g) ?? [];
+    if (firstGroupLength) groups.unshift(integer.slice(0, firstGroupLength));
+    const tail = groupFraction ? (fraction?.match(/\d{1,3}/g) ?? []).join(',') : fraction;
+    return `${sign}${groups.join(',')}${fraction === undefined ? '' : '.' + tail}`;
 };
 
-// 数字每隔 3 位加上逗号 // ? 只有整数部分需要逗号分隔
-export const thousandCommaOnlyInteger = (text_number: string): string => {
-    const splits = text_number.split('.');
-    const res1: string[] = [];
-    splits[0]!
-        .split('')
-        .reverse()
-        .map((item, i) => {
-            if (i % 3 == 0 && i != 0) res1.push(',');
-            res1.push(item);
-        });
-    return res1.reverse().join('') + (splits.length > 1 ? '.' + splits[1] : '');
-};
+// 整数和小数部分分别按三位分组。
+export const thousandComma = (text_number: string): string => commaSeparated(text_number, true);
+
+// 只对整数部分按三位分组。
+export const thousandCommaOnlyInteger = (text_number: string): string => commaSeparated(text_number, false);

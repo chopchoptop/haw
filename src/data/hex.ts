@@ -11,8 +11,9 @@ export const hex2array = (hex: string): number[] => {
 // 数字数组 -> 16 进制文本
 export const array2hex = (value: number[] | Uint8Array): string => {
     let s = '';
-    for (let i = 0; i < value.length; i++) {
-        s += value[i].toString(16).padStart(2, '0');
+    for (const byte of value) {
+        if (!Number.isInteger(byte) || byte < 0 || byte > 255) throw new Error(`Invalid byte: ${byte}`);
+        s += byte.toString(16).padStart(2, '0');
     }
     return s;
 };

@@ -1,73 +1,72 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+const objectTag = (value: object): string => Object.prototype.toString.call(value);
 
-// 比较 2 个对象是否完全相同, 深度比较
+const sameBytes = (left: ArrayBufferView, right: ArrayBufferView): boolean => {
+    if (left.byteLength !== right.byteLength) return false;
+    const a = new Uint8Array(left.buffer, left.byteOffset, left.byteLength);
+    const b = new Uint8Array(right.buffer, right.byteOffset, right.byteLength);
+    return a.every((byte, index) => byte === b[index]);
+};
+
+const sameUnordered = <T>(left: Iterable<T>, right: Iterable<T>, equal: (a: T, b: T) => boolean): boolean => {
+    const remaining = Array.from(right);
+    for (const entry of left) {
+        const index = remaining.findIndex((candidate) => equal(entry, candidate));
+        if (index < 0) return false;
+        remaining.splice(index, 1);
+    }
+    return remaining.length === 0;
+};
+
+// 比较两个值的内容，允许循环引用。
 export const same = <T>(item1: T, item2: T): boolean => {
-    const deepSame = <T>(item1: T, item2: T): boolean => {
-        if (item1 === item2) return true;
+    const active = new WeakMap<object, WeakSet<object>>();
 
-        if (item1 === undefined && item2 !== undefined) return false;
-        if (item1 !== undefined && item2 === undefined) return false;
+    const equal = (left: unknown, right: unknown): boolean => {
+        if (Object.is(left, right)) return true;
+        if (typeof left === 'function' && typeof right === 'function') return String(left) === String(right);
+        if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') return false;
+        if (objectTag(left) !== objectTag(right)) return false;
 
-        if (item1 === null && item2 !== null) return false;
-        if (item1 !== null && item2 === null) return false;
-
-        const type1 = typeof item1;
-        const type2 = typeof item2;
-
-        if (type1 !== type2) return false;
-
-        // 1. basic type
-        switch (type1) {
-            case 'boolean':
-                return item1 === item2;
-            case 'bigint':
-                return `${item1}` === `${item2}`;
-            case 'number':
-                return item1 === item2;
-            case 'string':
-                return item1 === item2;
-            case 'function':
-                return `${item1}` === `${item2}`;
-            case 'object':
-                break;
-            default:
-                console.error('can not compare value', item1, item2);
-                throw Error('can not compare value');
+        let pairs = active.get(left);
+        if (!pairs) {
+            pairs = new WeakSet();
+            active.set(left, pairs);
         }
-
-        // 2. Array
-        const check1 = Object.prototype.toString.call(item1);
-        const check2 = Object.prototype.toString.call(item2);
-
-        if (check1 !== check2) return false;
-
-        if (check1 === '[object Array]') {
-            const length1 = (item1 as any).length;
-            const length2 = (item2 as any).length;
-            if (length1 !== length2) return false;
-            for (let i = 0; i < length1; i++) {
-                if (!deepSame((item1 as any)[i], (item2 as any)[i])) return false;
+        if (pairs.has(right)) return true;
+        pairs.add(right);
+        try {
+            if (left instanceof Date && right instanceof Date) return Object.is(left.getTime(), right.getTime());
+            if (left instanceof Map && right instanceof Map) {
+                return (
+                    left.size === right.size &&
+                    sameUnordered(left, right, ([a, x], [b, y]) => equal(a, b) && equal(x, y))
+                );
             }
-            return true;
-        }
+            if (left instanceof Set && right instanceof Set) {
+                return left.size === right.size && sameUnordered(left, right, equal);
+            }
+            if (ArrayBuffer.isView(left) && ArrayBuffer.isView(right)) return sameBytes(left, right);
+            if (Array.isArray(left) && Array.isArray(right)) {
+                if (left.length !== right.length) return false;
+                for (let index = 0; index < left.length; index++) {
+                    if (!equal(left[index], right[index])) return false;
+                }
+                return true;
+            }
 
-        // 3. Object
-        const keys1 = Object.keys(item1 as any);
-        const keys2 = Object.keys(item2 as any);
-
-        for (let i = 0; i < keys1.length; i++) {
-            const key = keys1[i]!;
-            if (!deepSame((item1 as any)[key], (item2 as any)[key])) return false;
-            const index = keys2.indexOf(key);
-            if (index < 0) return false;
-            keys2.splice(index, 1);
+            const a = left as Record<string, unknown>;
+            const b = right as Record<string, unknown>;
+            const keys = Object.keys(a);
+            return (
+                keys.length === Object.keys(b).length &&
+                keys.every((key) => Object.prototype.propertyIsEnumerable.call(b, key) && equal(a[key], b[key]))
+            );
+        } finally {
+            pairs.delete(right);
         }
-        return keys2.length === 0;
     };
 
-    return deepSame(item1, item2);
-
-    // return JSON.stringify(item1) === JSON.stringify(item2);
+    return equal(item1, item2);
 };
 
 // can be undefined

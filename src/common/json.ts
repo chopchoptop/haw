@@ -4,8 +4,7 @@ import { isPrincipalText } from '../ic/principals.js';
 // ! 下面是否无法恢复类型的
 // ? 1. bigint -> string
 // ? 2. principal -> string
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const customStringify = (v: any): string =>
+export const customStringify = (v: unknown): string =>
     JSON.stringify(v, (_key, value) => {
         if (typeof value === 'bigint') return `${value}`;
         if (value && typeof value === 'object' && value['_isPrincipal'] === true) {
