@@ -10,7 +10,7 @@
         "pretest": "npm run build",
         "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jestconfig.json",
         "posttest": "npm run test:package",
-        "test:package": "node --input-type=module --eval \"await import('./dist/index.js'); await import('./dist/cloudflare/index.js');\"",
+        "test:package": "node --input-type=module --eval \"import assert from 'node:assert/strict'; import { principal2account } from './dist/index.js'; await import('./dist/cloudflare/index.js'); assert.equal(principal2account('2vxsx-fae'), '1c7a48ba6a562aa9eaa2481a9049cdf0433b9738c992d698c31d8abf89cadc79');\"",
         "format": "prettier --write \"src/**/*.ts\" \"src/**/*.js\"",
         "lint": "eslint src",
         "prepare": "npm run build",
@@ -44,7 +44,6 @@
     "dependencies": {
         "@cloudflare/workers-types": "^5.20260711.1",
         "@noble/hashes": "^2.2.0",
-        "crc-32": "^1.2.2",
         "dayjs": "^1.11.21"
     },
     "devDependencies": {

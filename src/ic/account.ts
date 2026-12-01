@@ -1,4 +1,4 @@
-import * as crc32 from 'crc-32';
+import { getCrc32 } from '@icp-sdk/core/principal';
 import { sha224 } from '@noble/hashes/sha2.js';
 import { string2array } from '../data/arrays.js';
 import { array2hex, hex2array } from '../data/hex.js';
@@ -30,7 +30,7 @@ export const principal2account_array = (principal: string, subaccount?: number |
     ];
 
     const hash = sha224(new Uint8Array(buffer));
-    const checksum = crc32.buf(hash);
+    const checksum = getCrc32(hash);
 
     const result = [
         (checksum >> 24) & 0xff,
